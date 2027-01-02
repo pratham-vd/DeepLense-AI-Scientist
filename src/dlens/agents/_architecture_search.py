@@ -422,8 +422,12 @@ class ArchitectureSearch:
             )
         if isinstance(explore_k, bool) or not isinstance(explore_k, int) or explore_k < 0:
             raise ValueError(f"explore_k must be an integer >= 0, got {explore_k!r}")
-        if explore_seed is not None and isinstance(explore_seed, bool):
-            raise ValueError(f"explore_seed must be an int or None, got {explore_seed!r}")
+        # random.Random ignores the sign of an int seed, so -3 would explore
+        # the same candidates as 3 while the report records -3.
+        if explore_seed is not None and (
+            isinstance(explore_seed, bool) or (isinstance(explore_seed, int) and explore_seed < 0)
+        ):
+            raise ValueError(f"explore_seed must be an integer >= 0 or None, got {explore_seed!r}")
         if time_cap_s is not None and (
             isinstance(time_cap_s, bool)
             or not isinstance(time_cap_s, (int, float))

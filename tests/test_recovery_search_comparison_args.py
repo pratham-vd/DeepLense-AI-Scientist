@@ -246,6 +246,7 @@ def test_main_rejects_colliding_output_paths(
         (["--halving-rungs", "4,2"], "halving_rungs must be strictly increasing"),
         (["--halving-eta", "1"], "halving_eta must be an integer >= 2"),
         (["--explore-k", "-1"], "explore_k must be an integer >= 0"),
+        (["--explore-seed", "-1"], "explore_seed must be an integer >= 0 or None, got -1"),
         (["--time-cap-s", "0"], "time_cap_s must be a positive finite number"),
         (["--recheck-top-n", "-1"], "recheck_top_n must be >= 0"),
         (

@@ -1253,6 +1253,33 @@ def test_search_rejects_bool_explore_seed():
         )
 
 
+@pytest.mark.parametrize("bad_explore_seed", [-1, -3])
+def test_search_rejects_negative_explore_seed(bad_explore_seed):
+    # random.Random ignores the sign, so -3 would explore the same candidates as 3.
+    with pytest.raises(
+        ValueError, match=rf"explore_seed must be an integer >= 0 or None, got {bad_explore_seed}"
+    ):
+        ArchitectureSearch(
+            generator=object(),
+            judge=object(),
+            train_backend=_MetricTrainBackend(),
+            infer_backend=_MetricInferBackend([]),
+            explore_seed=bad_explore_seed,
+        )
+
+
+@pytest.mark.parametrize("explore_seed", [None, 0, 3])
+def test_search_accepts_none_and_nonnegative_explore_seed(explore_seed):
+    search = ArchitectureSearch(
+        generator=object(),
+        judge=object(),
+        train_backend=_MetricTrainBackend(),
+        infer_backend=_MetricInferBackend([]),
+        explore_seed=explore_seed,
+    )
+    assert search.explore_seed == explore_seed
+
+
 def test_search_exploration_caps_when_explore_k_exceeds_remaining(monkeypatch):
     batch = [
         _cand("c0", "cnn", [1, 1], [8, 8]),
